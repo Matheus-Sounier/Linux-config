@@ -1,18 +1,14 @@
-# ~/.bashrc - by Matheus
-
-# Se nao tiver sendo executado interativamente, faz nada
+# Interactive shell setup
 case $- in
     *i*) ;;
       *) return;;
 esac
 
-# Variáveis vêm do ~/.profile, aqui só aliases
 if [ "$XDG_SESSION_TYPE" = "wayland" ] && [ -n "$WAYLAND_DISPLAY" ]; then
     alias code='code --enable-features=UseOzonePlatform --ozone-platform=wayland --disable-gpu-sandbox'
     alias firefox='firefox --enable-features=UseOzonePlatform --ozone-platform=wayland'
 fi
 
-# Habilitar bash-completions para shells interativos
 if [ -f /usr/share/bash-completion/bash_completion ]; then
 	. /usr/share/bash-completion/bash_completion
 elif [ -f /etc/bash_completion ]; then
@@ -21,13 +17,12 @@ fi
 
 export PATH="$HOME/.cargo/bin:$PATH"
 
-# HISTÓRICO OTIMIZADO
+# History and prompt
 export HISTCONTROL=erasedups:ignoredups:ignorespace
 shopt -s histappend
 shopt -s checkwinsize
 shopt -s globstar
 
-# PROMPT COM GIT BRANCH
 case "$TERM" in
     (xterm-color|*-256color|screen-256color|tmux-256color|kitty*) color_prompt=yes;;
 esac
@@ -43,14 +38,13 @@ else
 fi
 unset color_prompt
 
-# Terminal title
 case "$TERM" in
     (term*|rxvt*|kitty*)
     PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
     ;;
 esac
 
-# CORES
+# Aliases
 if [ -x /usr/bin/dircolors ]; then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
     alias ls='ls --color=auto'
@@ -59,7 +53,6 @@ if [ -x /usr/bin/dircolors ]; then
     alias egrep='egrep --color=auto'
 fi
 
-# Navegação
 alias ll='ls -la --color=auto'
 alias la='ls -A --color=auto'
 alias l='ls -CF --color=auto'
@@ -67,10 +60,8 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 
-# Configuração do nnn
 export NNN_PLUG='x:aunpack $nnn'
 
-# Sistema
 alias df='df -h'
 alias free='free -h'
 alias ports='ss -tuln'
@@ -79,30 +70,26 @@ alias h='history | tail -20'
 alias serve='python3 -m http.server 8000'
 alias weather='curl wttr.in'
 
-# Desenvolvimento
 alias jsonpp='python3 -m json.tool'
 alias urldecode='python3 -c "import sys, urllib.parse as ul; print(ul.unquote_plus(sys.argv[1]))"'
 alias urlencode='python3 -c "import sys, urllib.parse as ul; print(ul.quote_plus(sys.argv[1]))"'
 
-# Kitty específico
 if [ "$TERM" = "xterm-kitty" ]; then
     alias icat='kitty +kitten icat'
     alias kdiff='kitty +kitten diff'
     alias clipboard='kitty +kitten clipboard'
 fi
 
-# Criar diretório e entrar
+# Helpers
 mkcd() {
     mkdir -p "$1" && cd "$1"
 }
 
-# Backup com timestamp
 backup() {
     cp "$1" "$1.bak.$(date +%Y%m%d_%H%M%S)"
-    echo "Backup criado: $1.bak.$(date +%Y%m%d_%H%M%S)"
+    echo "Backup created: $1.bak.$(date +%Y%m%d_%H%M%S)"
 }
 
-# Extrair arquivo
 extract() {
     if [ -f "$1" ]; then
         case $1 in
@@ -124,13 +111,12 @@ extract() {
     fi
 }
 
-# Encontrar processos
 psgrep() {
     ps aux | head -1
     ps aux | grep -i "$1" | grep -v grep
 }
 
-# COMPLETIONS
+# Completions
 if [ -f ~/.bash_aliases ]; then
     . ~/.bash_aliases
 fi
@@ -143,17 +129,16 @@ if ! shopt -oq posix; then
     fi
 fi
 
-# Git completion específico
 if [ -f /usr/share/bash-completion/completions/git ]; then
     . /usr/share/bash-completion/completions/git
 fi
 
-# Layout brasileiro APENAS no TTY real
+# Set the Brazilian keyboard layout on a real TTY
 if [ "$TERM" = "linux" ]; then
     sudo -n loadkeys br-abnt2 2>/dev/null || true
 fi
 
-# Função para mover aplicação atual para workspace específico
+# Hyprland workspace helper
 hypr_move_to() {
     case "$1" in
         code|1) hyprctl dispatch movetoworkspace 1 ;;
@@ -168,10 +153,9 @@ hypr_move_to() {
 alias swmv='hypr_move_to'
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # Carrega o nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # Carrega o nvm bash_completion
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
-# Exec o fzf
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"

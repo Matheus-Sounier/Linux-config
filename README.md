@@ -1,130 +1,132 @@
-# Documentação dos dotfiles
+# Dotfiles
 
-Este repositório guarda toda a configuração do meu Debian com Hyprland. A ideia é que, em qualquer computador com **Debian 13 (trixie)**, eu rode um script, reinicie e tenha tudo igual à minha máquina pessoal.
+This repository contains my Debian + Hyprland configuration. On a computer running **Debian 13 (trixie)**, run the installer and reboot to set it up.
 
-## Instalação numa máquina nova
+## Install on a new machine
 
-1. Instale o Debian 13 e crie seu usuário com acesso ao `sudo`.
-2. Faça login no terminal (TTY) e rode:
+1. Install Debian 13 and create a user with `sudo` access.
+2. Log in to a terminal (TTY) and run:
 
 ```bash
 wget -qO install.sh https://raw.githubusercontent.com/Matheus-Sounier/Linux-config/master/install.sh
 bash install.sh
 ```
 
-3. Coloque a imagem da tela de bloqueio em `~/Pictures/wallpaper/windows.jpeg`.
-4. Reinicie e faça login no **TTY1**: o Hyprland abre sozinho.
+3. Place the lock-screen image at `~/Pictures/wallpaper/windows.jpeg`.
+4. Reboot and log in on **TTY1**. Hyprland starts automatically.
 
-> Não rode como root e não use `curl ... | bash`: baixe o arquivo primeiro e rode com `bash install.sh`. O script pede a senha do sudo uma vez.
-> Se `~/dotfiles` já existir, o script só atualiza (`git pull`). Pode rodar quantas vezes quiser: cada etapa verifica antes se já foi feita (repositórios, pacotes, links, fontes, Rust, awww e flatpak) e pula o que já existe.
-> Se o download do awww falhar (o Codeberg às vezes fica fora do ar), o script tenta 3 vezes, avisa no final e segue com as outras etapas. É só rodar de novo depois.
+Do not run the installer as root or pipe a download directly to `bash`. It will ask for your `sudo` password once. If `~/dotfiles` already exists, it runs `git pull`; completed steps are skipped, so you can safely rerun it. If the awww download fails, the installer retries three times and continues with the remaining steps. Run it again later to retry.
 
-## O que o `install.sh` faz
+## What `install.sh` does
 
-| Etapa | O que acontece |
+| Step | Action |
 |---|---|
-| Verificações | Confere se é Debian, se não é root e se tem sudo |
-| 1. Backports | Ativa o `trixie-backports` (de onde vem o Hyprland novo) se ainda não estiver ativo |
-| 2. Pacotes | Instala tudo pelo `apt` numa instalação só, com `-t trixie-backports` (prefere o backports quando houver versão, para não dar conflito com as bibliotecas novas que o Hyprland puxa) |
-| 3. VS Code e DBeaver | Adiciona os repositórios oficiais da Microsoft e do DBeaver e instala `code` e `dbeaver-ce` |
-| 4. Fuso e teclado | Fuso `America/Manaus`; teclado `br` / `abnt2` no sistema todo (TTY + gráfico) |
-| 5. Dotfiles | Clona este repositório em `~/dotfiles` (ou atualiza se já existir) |
-| 6. Links | Cria os links simbólicos (tabela abaixo). O que já existir é movido para `~/dotfiles-backup-<data>` |
-| 7. Fontes | Baixa a **Maple Mono NF** e a **JetBrainsMono Nerd Font** do GitHub para `~/.local/share/fonts` |
-| 8. Rust e awww | Instala o Rust pelo instalador oficial (rustup) e compila o **awww** (wallpaper) em `~/.cargo/bin`. Tenta baixar o awww 3 vezes; se falhar, avisa e segue |
-| 9. Flatpak e áudio | Adiciona o Flathub, instala o **pwvucontrol** (se ainda não estiver instalado) e ativa o PipeWire |
+| Checks | Confirms Debian, non-root execution, and `sudo` availability |
+| 1. Backports | Enables `trixie-backports` if needed (for newer Hyprland packages) |
+| 2. Packages | Installs packages in one `apt` run, preferring `trixie-backports` where available |
+| 3. VS Code and DBeaver | Adds the official Microsoft and DBeaver repositories and installs `code` and `dbeaver-ce` |
+| 4. Time zone and keyboard | Sets `America/Manaus` and the `br` / `abnt2` keyboard layout for TTY and graphical sessions |
+| 5. Dotfiles | Clones this repository to `~/dotfiles`, or updates it if it already exists |
+| 6. Symlinks | Creates the links listed below; existing files are moved to `~/dotfiles-backup-<date>` |
+| 7. Fonts | Downloads **Maple Mono NF** and **JetBrainsMono Nerd Font** from GitHub to `~/.local/share/fonts` |
+| 8. Rust and awww | Installs Rust with the official rustup installer and builds **awww** (wallpaper utility) in `~/.cargo/bin`; retries downloads three times |
+| 9. Flatpak and audio | Adds Flathub, installs **pwvucontrol** if needed, and enables PipeWire |
 
-### Pacotes instalados
+### Installed packages
 
-- **Ambiente gráfico:** hyprland, hyprlock, hypridle, xdg-desktop-portal-hyprland (backports), kitty, waybar, wofi, sway-notification-center (swaync), xsettingsd, xdg-desktop-portal-gtk
-- **Áudio:** pipewire, pipewire-pulse, wireplumber, pamixer
-- **Utilitários:** cliphist, wl-clipboard, brightnessctl, playerctl, grim, slurp, socat, libnotify-bin, jq
-- **Programas:** firefox-esr, mpv, qimgv, thunar, tmux, vim, fastfetch, fzf, flatpak, code (VS Code), dbeaver-ce
-- **Temas Qt:** qt-style-kvantum, qt5ct, qt6ct
-- **Para compilar o awww:** build-essential, pkg-config, libwayland-dev, wayland-protocols, liblz4-dev
-- **Base:** git, curl, wget, gpg, ca-certificates, unzip, zip, fontconfig
+- **Desktop:** hyprland, hyprlock, hypridle, xdg-desktop-portal-hyprland (backports), kitty, waybar, wofi, sway-notification-center (swaync), xsettingsd, xdg-desktop-portal-gtk
+- **Audio:** pipewire, pipewire-pulse, wireplumber, pamixer
+- **Utilities:** cliphist, wl-clipboard, brightnessctl, playerctl, grim, slurp, socat, libnotify-bin, jq
+- **Applications:** firefox-esr, mpv, qimgv, thunar, tmux, vim, fastfetch, fzf, flatpak, code (VS Code), dbeaver-ce
+- **Qt themes:** qt-style-kvantum, qt5ct, qt6ct
+- **awww build dependencies:** build-essential, pkg-config, libwayland-dev, wayland-protocols, liblz4-dev
+- **Base tools:** git, curl, wget, gpg, ca-certificates, unzip, zip, fontconfig
 
-### Links simbólicos
+### Symlinks
 
-| No sistema | Aponta para |
+| System path | Target |
 |---|---|
-| `~/.config/<pasta>` | `~/dotfiles/<pasta>` para: fastfetch, gtk-3.0, gtk-4.0, hypr, kitty, Kvantum, mpv, qimgv, qt5ct, qt6ct, swaync, Thunar, waybar, wofi, xsettingsd |
+| `~/.config/<directory>` | `~/dotfiles/<directory>` for: fastfetch, gtk-3.0, gtk-4.0, hypr, kitty, Kvantum, mpv, qimgv, qt5ct, qt6ct, swaync, Thunar, waybar, wofi, xsettingsd |
 | `~/.bashrc`, `~/.profile`, `~/.bash_logout` | `~/dotfiles/.bashrc`, `.profile`, `.bash_logout` |
 | `~/.tmux.conf` | `~/dotfiles/tmux/.tmux.conf` |
 | `~/.vimrc` | `~/dotfiles/vim/.vimrc` |
 
-Como são links, **editar em `~/.config` é o mesmo que editar no repositório**. Para levar a mudança para outras máquinas: `cd ~/dotfiles && git add -A && git commit -m "..." && git push`.
+These are symlinks, so editing a file under `~/.config` also edits the repository copy. To push changes: `cd ~/dotfiles && git add -A && git commit -m "..." && git push`.
 
-O que **não** é linkado: `wallpaper_anime/` (o script de wallpaper lê direto de `~/dotfiles/wallpaper_anime`), `systemd/` (não é mais usado, ver cliphist abaixo), `reboot.sh` e `README.md`.
+The following are not linked: `wallpaper_anime/` (read directly by the wallpaper script), `systemd/` (no longer used; see Clipboard), `reboot.sh`, and `README.md`.
 
-## Mudanças feitas nas configurações (dez/2026)
+## Configuration changes (Dec 2026)
 
-Ao trazer a configuração para a máquina do trabalho, estas correções foram feitas para tudo funcionar em **qualquer máquina e qualquer usuário**:
+The following changes made the configuration work across machines and users:
 
-### Caminhos fixos removidos
-A config tinha caminhos com o usuário da máquina pessoal (`/home/sounier/...`), que quebravam em outro usuário.
+### User-specific paths
 
-| Arquivo | Antes | Depois |
+| File | Before | After |
 |---|---|---|
 | `hypr/configs/exec.lua` | `/home/sounier/.cargo/bin/awww-daemon` | `os.getenv("HOME") .. "/.cargo/bin/awww-daemon"` |
 | `hypr/configs/exec.lua` | `/home/sounier/dotfiles/hypr/scripts/...` | `os.getenv("HOME") .. "/dotfiles/hypr/scripts/..."` |
-| `mpv/mpv.conf` | `/home/sounier/.config/mpv/shaders/...` | `~~/shaders/...` (`~~` = pasta de config do mpv) |
-| `qimgv/savedState.conf` | favoritos em `/home/sounier` | removidos (o qimgv recria) |
-| `systemd/.../cliphist.service` (link) | `/home/sounier/.config/...` | `../cliphist.service` (relativo) |
+| `mpv/mpv.conf` | `/home/sounier/.config/mpv/shaders/...` | `~~/shaders/...` (`~~` is mpv's config directory) |
+| `qimgv/savedState.conf` | Favorites under `/home/sounier` | Removed; qimgv recreates them |
+| `systemd/.../cliphist.service` (symlink) | `/home/sounier/.config/...` | `../cliphist.service` (relative path) |
 
-### Correções de bugs
-- **mpv:** `FSRCNNX\_x2...` e `ewa\_lanczos` tinham `\` sobrando (vindos de copiar de markdown); o shader e o scaler não carregavam.
-- **hyprlock:** procurava os scripts em `hypr/hyprlock/`, mas a pasta é `hypr/hyprlock_scripts/`.
-- **.bashrc / .profile:** `. "$HOME/.cargo/env"` dava erro se o Rust não estivesse instalado; agora só carrega se existir. Também passou a carregar `~/.local/bin/env` (PATH do `~/.local/bin`, onde ficam `uv`, `claude` etc.).
-- **.profile:** as linhas de PATH estavam **depois** do `exec Hyprland`, então nunca rodavam no login; foram movidas para antes. O teste `[ "$XDG_VTNR" -eq 1 ]` dava erro com a variável vazia; virou `${XDG_VTNR:-0}`.
-- **.bashrc:** no TTY rodava `sudo loadkeys br-abnt2`, que pedia senha no login; virou `sudo -n` (nunca pede senha). O teclado ABNT2 já é configurado no sistema pelo `install.sh`.
+### Bug fixes
 
-### Fontes
-- **kitty:** `font_family Maple Mono Regular 12` lia o `12` como parte do nome. Virou `font_family Maple Mono NF` + `font_size 12`.
-- **waybar, swaync, wofi:** pediam `Maple Mono` (nome que não existe na versão NF). Viraram `"Maple Mono NF", "Maple Mono", monospace` (funciona com qualquer uma das duas).
+- **mpv:** Removed stray backslashes from `FSRCNNX_x2...` and `ewa_lanczos`, which prevented the shader and scaler from loading.
+- **hyprlock:** Corrected the script directory from `hypr/hyprlock/` to `hypr/hyprlock_scripts/`.
+- **.bashrc / .profile:** Rust's `. "$HOME/.cargo/env"` is loaded only when present. They also load `~/.local/bin/env` for tools such as `uv` and `claude`.
+- **.profile:** Moved PATH setup before `exec Hyprland`, where it can run during login. Changed the TTY1 check to `${XDG_VTNR:-0}` to handle an unset variable.
+- **.bashrc:** Replaced the TTY's password-prompting `sudo loadkeys br-abnt2` with `sudo -n`. The installer configures the ABNT2 keyboard system-wide.
+
+### Fonts
+
+- **kitty:** Split `font_family Maple Mono Regular 12` into `font_family Maple Mono NF` and `font_size 12`.
+- **waybar, swaync, wofi:** Use `"Maple Mono NF", "Maple Mono", monospace` to support either installed Maple Mono font.
 
 ### Clipboard (SUPER + V)
-O `exec.lua` gravava o histórico com o **clipman**, mas o atalho `SUPER + V` lia com o **cliphist**, então o histórico ficava vazio. Agora tudo usa o cliphist (mantido, aceita texto e imagens):
+
+`exec.lua` stored clipboard history with **clipman**, while `SUPER + V` read from **cliphist**, leaving the history empty. Both now use cliphist, which supports text and images:
 
 ```lua
 hl.exec_cmd("wl-paste --watch cliphist store")
 ```
 
-Com isso o serviço do systemd (`systemd/user/cliphist.service`, que dependia de um script `cliphist-daemon.sh` que não existe no repositório) não é mais necessário e não é linkado.
+The systemd service `systemd/user/cliphist.service` is no longer needed or linked; it depended on a missing `cliphist-daemon.sh` script.
 
 ### Waybar
-- **Workspaces:** `sway/workspaces` (do Sway, que não uso mais) virou `hyprland/workspaces`. Rolar o mouse usa `hyprctl dispatch workspace e±1`.
-- **Volume:** os cliques chamavam `toggle-mute` e `audio-level`, scripts que nunca existiram. Agora usam o `pamixer` direto: clique = mutar, rolar = ±5%. O clique direito abre o **pwvucontrol** (Flatpak).
-- **Clima:** o módulo `custom/weather` dependia de um `waybar-wttr` que não existe; foi tirado da barra. A definição continua em `waybar/json/center.json` para ser reativada no futuro (ideia: usar o `wttrbar` com Manaus).
-- **Relógio e calendário:** sem mudança. O calendário continua aparecendo ao passar o mouse no horário.
+
+- **Workspaces:** Replaced Sway's `sway/workspaces` with `hyprland/workspaces`. Mouse scrolling runs `hyprctl dispatch workspace e±1`.
+- **Volume:** Replaced nonexistent `toggle-mute` and `audio-level` scripts with `pamixer`: click to mute, scroll to adjust by 5%, and right-click to open **pwvucontrol** (Flatpak).
+- **Weather:** Removed `custom/weather` from the bar because its `waybar-wttr` dependency is missing. Its definition remains in `waybar/json/center.json` for possible future use with `wttrbar` and Manaus.
+- **Clock and calendar:** Unchanged. Hover over the clock to show the calendar.
 
 ### DBeaver
-O atalho `SUPER + I` agora abre `dbeaver-ce` (nome do comando no pacote oficial) ou `dbeaver`, o que existir.
 
-## Teclado e horário
+The `SUPER + I` shortcut now opens `dbeaver-ce` (the official package's command), or `dbeaver` if available.
 
-- **Teclado:** `kb_layout = "br"` e `kb_variant = "abnt2"` em `hypr/configs/input.lua`. O `install.sh` também configura o sistema (`/etc/default/keyboard` e `localectl`).
-- **Fuso:** `America/Manaus` (UTC−4).
-- **Dual boot com Windows:** o relógio da placa-mãe (RTC) fica em **horário local** de propósito, porque é assim que o Windows usa. O script não mexe nisso. O `timedatectl` mostra um aviso sobre isso, que pode ser ignorado.
+## Keyboard and time
 
-## Monitores (uma ou duas telas)
+- **Keyboard:** `kb_layout = "br"` and `kb_variant = "abnt2"` in `hypr/configs/input.lua`. The installer also configures `/etc/default/keyboard` and `localectl`.
+- **Time zone:** `America/Manaus` (UTC−4).
+- **Windows dual boot:** The hardware clock (RTC) intentionally uses local time to match Windows. The installer leaves this unchanged; the `timedatectl` warning can be ignored.
 
-O padrão do repositório é **uma tela só** (`hypr/configs/display.lua`, tela do notebook `eDP-1`). Sem configuração extra, o Hyprland detecta monitores externos sozinho, mas pode colocá-los do lado errado.
+## Monitors
 
-Para uma máquina com mais telas (ex.: o trabalho, com a segunda tela à **esquerda**), a configuração fica num arquivo **local** que o git ignora: `hypr/configs/display_local.lua`. O `display.lua` carrega esse arquivo **só se ele existir**, então o GitHub continua com a config de uma tela e cada máquina pode ter a sua.
+The default configuration uses one display (`eDP-1`, the laptop screen) in `hypr/configs/display.lua`. Hyprland detects external displays automatically, but may place them on the wrong side.
 
-Para configurar numa máquina nova:
+For a machine with multiple displays, use the Git-ignored local file `hypr/configs/display_local.lua`. `display.lua` loads it only when present, so the repository keeps the single-display default while each machine can have its own layout.
 
-1. Veja os monitores conectados: `hyprctl monitors all` (anote a linha `description` de cada um).
-2. Crie `~/dotfiles/hypr/configs/display_local.lua` copiando o exemplo comentado do `display.lua`, sem os `--`, e troque as descrições pelas suas.
-3. Ajuste `position`: a tela da esquerda fica em `0x0`; a da direita em `<largura da esquerda>x0` (ex.: `1440x0`).
-4. Teste sem reiniciar: `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua` deve mostrar `config ok`.
+To configure a new machine:
 
-Os monitores são identificados por `desc:` (modelo + número de série), não pela porta (`DP-2`, `DP-3`...), então trocar o cabo de entrada não bagunça a posição.
+1. Run `hyprctl monitors all` and note each display's `description`.
+2. Create `~/dotfiles/hypr/configs/display_local.lua` using the commented example in `display.lua`; remove the `--` markers and replace the descriptions.
+3. Set `position`: the left display goes at `0x0`; the right display goes at `<left display width>x0` (for example, `1440x0`).
+4. Validate without rebooting: `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua` should report `config ok`.
 
-## Pendências / ideias futuras
+Displays are identified by `desc:` (model and serial number), not by port (`DP-2`, `DP-3`, etc.), so changing ports does not affect their positions.
 
-- [ ] Colocar `windows.jpeg` em `~/Pictures/wallpaper/` (fundo do hyprlock). Talvez valha colocar essa imagem no repositório e apontar o `hyprlock.conf` para `~/dotfiles/...`.
-- [ ] Clima na waybar com `wttrbar` (Manaus, ícone de sol/nuvem/chuva).
-- [ ] O atalho da Steam continua em `hypr/configs/key_exec.lua`, mas a Steam não é instalada (máquina de trabalho).
-- [ ] `qimgv/savedState.conf` é reescrito pelo próprio qimgv e vai aparecer como modificado no `git status` de vez em quando.
+## TODO
+
+- [ ] Add `windows.jpeg` to `~/Pictures/wallpaper/` for the hyprlock background. Consider adding it to the repository and pointing `hyprlock.conf` to `~/dotfiles/...`.
+- [ ] Add Manaus weather to Waybar with `wttrbar` and sun, cloud, and rain icons.
+- [ ] The Steam shortcut remains in `hypr/configs/key_exec.lua`, but Steam is not installed on the work machine.
+- [ ] qimgv rewrites `qimgv/savedState.conf`; it may occasionally appear as modified in `git status`.

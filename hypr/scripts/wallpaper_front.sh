@@ -15,17 +15,17 @@ log() {
 }
 
 if [ ! -d "$DIR" ]; then
-    log "Erro: Diretório $DIR não existe."
+    log "Error: directory $DIR does not exist."
     exit 1
 fi
 
 ensure_awww_daemon() {
     if ! command -v "$AWWW_DAEMON" >/dev/null 2>&1; then
-        log "Erro: '$AWWW_DAEMON' não foi encontrado no PATH."
+        log "Error: '$AWWW_DAEMON' was not found in PATH."
         return 1
     fi
     if ! pgrep -x "$AWWW_DAEMON_NAME" >/dev/null 2>&1; then
-        log "Iniciando $AWWW_DAEMON..."
+        log "Starting $AWWW_DAEMON..."
         "$AWWW_DAEMON" --quiet >/dev/null 2>&1 &
     fi
     return 0
@@ -33,26 +33,26 @@ ensure_awww_daemon() {
 
 check_awww() {
     if ! command -v "$AWWW" >/dev/null 2>&1; then
-        log "Erro: '$AWWW' não foi encontrado no PATH."
+        log "Error: '$AWWW' was not found in PATH."
         return 1
     fi
     ensure_awww_daemon || return 1
     if [ -z "${WAYLAND_DISPLAY:-}" ]; then
-        log "Aviso: WAYLAND_DISPLAY não está definido ainda."
+        log "Warning: WAYLAND_DISPLAY is not set yet."
         return 1
     fi
     if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
-        log "Aviso: XDG_RUNTIME_DIR não está definido ainda."
+        log "Warning: XDG_RUNTIME_DIR is not set yet."
         return 1
     fi
     for attempt in $(seq 1 10); do
         if "$AWWW" query >>"$LOG" 2>&1; then
             return 0
         fi
-        log "awww ainda não está pronto (tentativa $attempt/10)."
+        log "awww is not ready yet (attempt $attempt/10)."
         sleep 5
     done
-    log "Erro: não foi possível conectar ao daemon do awww."
+    log "Error: could not connect to the awww daemon."
     return 1
 }
 
@@ -61,14 +61,14 @@ apply_image() {
     if ! check_awww; then
         return 1
     fi
-    log "Aplicando wallpaper: $IMG"
+    log "Applying wallpaper: $IMG"
     if ! "$AWWW" img "$IMG" \
         --transition-type "grow" \
         --transition-duration 2 \
         --transition-pos 0.925,0.977 \
         --transition-bezier .43,1.19,1,.4 \
         --transition-fps 60 >>"$LOG" 2>&1; then
-        log "Falha ao aplicar wallpaper com awww. Veja $LOG para detalhes."
+        log "Failed to apply wallpaper with awww. See $LOG for details."
         return 1
     fi
     echo "$IMG" > "$LAST_IMG_FILE"
@@ -88,7 +88,7 @@ set_wallpaper() {
     local IMG
     IMG=$(next_image)
     if [ -z "$IMG" ]; then
-        log "Nenhuma imagem encontrada em $DIR."
+        log "No images found in $DIR."
         return 1
     fi
     apply_image "$IMG"
@@ -96,22 +96,21 @@ set_wallpaper() {
 
 watch_monitor_events() {
     local sock="${XDG_RUNTIME_DIR:-}/hypr/${HYPRLAND_INSTANCE_SIGNATURE:-}/.socket2.sock"
-    # espera o socket existir (pode demorar um pouco no boot)
+    # Wait briefly for the event socket to appear.
     for i in $(seq 1 20); do
         [ -S "$sock" ] && break
         sleep 1
     done
     if [ ! -S "$sock" ]; then
-        log "Aviso: socket de eventos do Hyprland não encontrado, watcher desativado."
+        log "Warning: Hyprland event socket not found; monitor watcher disabled."
         return
     fi
-    log "Watcher de monitor iniciado, ouvindo $sock"
-    # socat lê o stream
+    log "Monitor watcher listening on $sock"
     socat -U - UNIX-CONNECT:"$sock" | while read -r line; do
         case "$line" in
             monitoradded*|monitorremoved*)
-                log "Evento detectado: $line — reaplicando wallpaper imediatamente."
-                sleep 2  # dá um tempo pro output se estabilizar
+                log "Event detected: $line; reapplying wallpaper."
+                sleep 2  # Allow the output to stabilize.
                 if [ -f "$LAST_IMG_FILE" ]; then
                     apply_image "$(cat "$LAST_IMG_FILE")" || true
                 else
@@ -124,12 +123,12 @@ watch_monitor_events() {
 
 watch_monitor_events &
 
-# Loop principal de rotação a cada 20 minutos
+# Rotate the wallpaper every 20 minutes.
 while true; do
     if set_wallpaper; then
         sleep 1200
     else
-        log "Aguardando 30 segundos antes de tentar novamente."
+        log "Retrying in 30 seconds."
         sleep 30
     fi
 done
