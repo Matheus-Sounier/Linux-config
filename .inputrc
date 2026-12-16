@@ -1,0 +1,8 @@
+# Readline config (bash, python REPL, and other readline programs)
+$include /etc/inputrc
+
+# Windows-like word deletion
+# Ctrl+Backspace: kitty sends ^H; delete the previous word
+"\C-h": backward-kill-word
+# Ctrl+Delete: delete the next word
+"\e[3;5~": kill-word

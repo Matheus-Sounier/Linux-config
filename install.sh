@@ -18,7 +18,7 @@ CONFIG_DIRS=(fastfetch gtk-3.0 gtk-4.0 hypr kitty Kvantum mpv qimgv qt5ct qt6ct
 
 # Repository files that get symlinked into $HOME  ("source:destination")
 HOME_FILES=(".bashrc:.bashrc" ".profile:.profile" ".bash_logout:.bash_logout"
-            "tmux/.tmux.conf:.tmux.conf" "vim/.vimrc:.vimrc")
+            "tmux/.tmux.conf:.tmux.conf" "vim/.vimrc:.vimrc" ".inputrc:.inputrc")
 
 # Debian packages
 APT_PACKAGES=(

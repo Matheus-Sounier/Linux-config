@@ -50,6 +50,7 @@ Do not run the installer as root or pipe a download directly to `bash`. It will 
 | `~/.bashrc`, `~/.profile`, `~/.bash_logout` | `~/dotfiles/.bashrc`, `.profile`, `.bash_logout` |
 | `~/.tmux.conf` | `~/dotfiles/tmux/.tmux.conf` |
 | `~/.vimrc` | `~/dotfiles/vim/.vimrc` |
+| `~/.inputrc` | `~/dotfiles/.inputrc` (Ctrl+Backspace / Ctrl+Delete delete whole words) |
 
 These are symlinks, so editing a file under `~/.config` also edits the repository copy. To push changes: `cd ~/dotfiles && git add -A && git commit -m "..." && git push`.
 

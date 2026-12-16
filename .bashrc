@@ -19,7 +19,11 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 # History and prompt
 export HISTCONTROL=erasedups:ignoredups:ignorespace
+export HISTSIZE=50000
+export HISTFILESIZE=100000
 shopt -s histappend
+# Share history across tabs: save each command right away, load new ones from other tabs
+PROMPT_COMMAND="history -a; history -n${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 shopt -s checkwinsize
 shopt -s globstar
 
