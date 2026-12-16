@@ -1,1 +1,3 @@
 .git
+# machine-specific Hyprland monitor setup
+hypr/configs/display_local.lua
