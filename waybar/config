@@ -15,13 +15,12 @@
         ],
         "modules-left": [
             "custom/power_btn",
-            "sway/workspaces",
+            "hyprland/workspaces",
             "custom/swaync",
             "tray"
         ],
 
         "modules-center": [
-            "custom/weather",
             "clock"
         ],
 
