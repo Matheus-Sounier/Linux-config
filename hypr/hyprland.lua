@@ -8,6 +8,7 @@ package.path = table.concat({
 for _, mod in ipairs({
     "configs.display",
     "configs.input",
+    "configs.window_move",
     "configs.keybinds",
     "configs.exec",
     "theme.theme",

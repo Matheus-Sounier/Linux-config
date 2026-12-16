@@ -37,15 +37,21 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
+local resize_step = 40
+local function resize(x, y)
+    return hl.dsp.window.resize({ x = x, y = y, relative = true })
+end
+
 hl.define_submap("resize", function()
-    hl.bind("h", hl.dsp.exec_cmd("hyprctl dispatch resize active -10 0"))
-    hl.bind("j", hl.dsp.exec_cmd("hyprctl dispatch resize active 0 10"))
-    hl.bind("k", hl.dsp.exec_cmd("hyprctl dispatch resize active 0 -10"))
-    hl.bind("l", hl.dsp.exec_cmd("hyprctl dispatch resize active 10 0"))
-    hl.bind("left", hl.dsp.exec_cmd("hyprctl dispatch resize active -10 0"))
-    hl.bind("down", hl.dsp.exec_cmd("hyprctl dispatch resize active 0 10"))
-    hl.bind("up", hl.dsp.exec_cmd("hyprctl dispatch resize active 0 -10"))
-    hl.bind("right", hl.dsp.exec_cmd("hyprctl dispatch resize active 10 0"))
+    for _, k in ipairs({
+        { "h", "left",  -resize_step, 0 },
+        { "j", "down",  0, resize_step },
+        { "k", "up",    0, -resize_step },
+        { "l", "right", resize_step, 0 },
+    }) do
+        hl.bind(k[1], resize(k[3], k[4]), { repeating = true })
+        hl.bind(k[2], resize(k[3], k[4]), { repeating = true })
+    end
     hl.bind("return", hl.dsp.submap("reset"))
     hl.bind("escape", hl.dsp.submap("reset"))
     hl.bind(main_mod .. " + R", hl.dsp.submap("reset"))
