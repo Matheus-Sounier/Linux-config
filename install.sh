@@ -232,18 +232,34 @@ ok "$(rustc --version)"
 if [ -x "$HOME/.cargo/bin/awww" ] && [ -x "$HOME/.cargo/bin/awww-daemon" ]; then
   ok "awww já instalado"
 else
-  git clone --depth 1 https://codeberg.org/LGFae/awww "$TMPDIR_INSTALL/awww"
-  ( cd "$TMPDIR_INSTALL/awww" && cargo build --release )
-  install -m 755 "$TMPDIR_INSTALL/awww/target/release/awww" \
-                 "$TMPDIR_INSTALL/awww/target/release/awww-daemon" "$HOME/.cargo/bin/"
-  ok "awww instalado em ~/.cargo/bin"
+  # Codeberg sometimes returns 5xx errors: retry a few times before giving up
+  cloned=false
+  for attempt in 1 2 3; do
+    rm -rf "$TMPDIR_INSTALL/awww"
+    if git clone --depth 1 https://codeberg.org/LGFae/awww "$TMPDIR_INSTALL/awww"; then
+      cloned=true; break
+    fi
+    [ "$attempt" -lt 3 ] || break
+    echo "    tentativa $attempt falhou; tentando de novo em $((attempt * 10))s..."
+    sleep $((attempt * 10))
+  done
+  # a failed awww build must not stop the remaining steps
+  if $cloned && ( cd "$TMPDIR_INSTALL/awww" && cargo build --release ); then
+    install -m 755 "$TMPDIR_INSTALL/awww/target/release/awww" \
+                   "$TMPDIR_INSTALL/awww/target/release/awww-daemon" "$HOME/.cargo/bin/"
+    ok "awww instalado em ~/.cargo/bin"
+  else
+    warn "não consegui instalar o awww (Codeberg fora do ar?). Rode o script de novo mais tarde."
+  fi
 fi
 
 # Step 9: Flatpak and services
 log "9/9 Flatpak (pwvucontrol) e serviços de áudio"
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 for app in "${FLATPAK_APPS[@]}"; do
-  if sudo flatpak install -y --noninteractive flathub "$app"; then
+  if flatpak info "$app" >/dev/null 2>&1; then
+    ok "$app já instalado"
+  elif sudo flatpak install -y --noninteractive flathub "$app"; then
     ok "$app"
   else
     warn "falha ao instalar o flatpak $app"

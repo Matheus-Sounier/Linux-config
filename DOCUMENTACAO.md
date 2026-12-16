@@ -16,7 +16,8 @@ bash install.sh
 4. Reinicie e faça login no **TTY1**: o Hyprland abre sozinho.
 
 > Não rode como root e não use `curl ... | bash`: baixe o arquivo primeiro e rode com `bash install.sh`. O script pede a senha do sudo uma vez.
-> Se `~/dotfiles` já existir, o script só atualiza (`git pull`). Pode rodar quantas vezes quiser.
+> Se `~/dotfiles` já existir, o script só atualiza (`git pull`). Pode rodar quantas vezes quiser: cada etapa verifica antes se já foi feita (repositórios, pacotes, links, fontes, Rust, awww e flatpak) e pula o que já existe.
+> Se o download do awww falhar (o Codeberg às vezes fica fora do ar), o script tenta 3 vezes, avisa no final e segue com as outras etapas. É só rodar de novo depois.
 
 ## O que o `install.sh` faz
 
@@ -30,8 +31,8 @@ bash install.sh
 | 5. Dotfiles | Clona este repositório em `~/dotfiles` (ou atualiza se já existir) |
 | 6. Links | Cria os links simbólicos (tabela abaixo). O que já existir é movido para `~/dotfiles-backup-<data>` |
 | 7. Fontes | Baixa a **Maple Mono NF** e a **JetBrainsMono Nerd Font** do GitHub para `~/.local/share/fonts` |
-| 8. Rust e awww | Instala o Rust pelo instalador oficial (rustup) e compila o **awww** (wallpaper) em `~/.cargo/bin` |
-| 9. Flatpak e áudio | Adiciona o Flathub, instala o **pwvucontrol** e ativa o PipeWire |
+| 8. Rust e awww | Instala o Rust pelo instalador oficial (rustup) e compila o **awww** (wallpaper) em `~/.cargo/bin`. Tenta baixar o awww 3 vezes; se falhar, avisa e segue |
+| 9. Flatpak e áudio | Adiciona o Flathub, instala o **pwvucontrol** (se ainda não estiver instalado) e ativa o PipeWire |
 
 ### Pacotes instalados
 
@@ -105,6 +106,21 @@ O atalho `SUPER + I` agora abre `dbeaver-ce` (nome do comando no pacote oficial)
 - **Teclado:** `kb_layout = "br"` e `kb_variant = "abnt2"` em `hypr/configs/input.lua`. O `install.sh` também configura o sistema (`/etc/default/keyboard` e `localectl`).
 - **Fuso:** `America/Manaus` (UTC−4).
 - **Dual boot com Windows:** o relógio da placa-mãe (RTC) fica em **horário local** de propósito, porque é assim que o Windows usa. O script não mexe nisso. O `timedatectl` mostra um aviso sobre isso, que pode ser ignorado.
+
+## Monitores (uma ou duas telas)
+
+O padrão do repositório é **uma tela só** (`hypr/configs/display.lua`, tela do notebook `eDP-1`). Sem configuração extra, o Hyprland detecta monitores externos sozinho, mas pode colocá-los do lado errado.
+
+Para uma máquina com mais telas (ex.: o trabalho, com a segunda tela à **esquerda**), a configuração fica num arquivo **local** que o git ignora: `hypr/configs/display_local.lua`. O `display.lua` carrega esse arquivo **só se ele existir**, então o GitHub continua com a config de uma tela e cada máquina pode ter a sua.
+
+Para configurar numa máquina nova:
+
+1. Veja os monitores conectados: `hyprctl monitors all` (anote a linha `description` de cada um).
+2. Crie `~/dotfiles/hypr/configs/display_local.lua` copiando o exemplo comentado do `display.lua`, sem os `--`, e troque as descrições pelas suas.
+3. Ajuste `position`: a tela da esquerda fica em `0x0`; a da direita em `<largura da esquerda>x0` (ex.: `1440x0`).
+4. Teste sem reiniciar: `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua` deve mostrar `config ok`.
+
+Os monitores são identificados por `desc:` (modelo + número de série), não pela porta (`DP-2`, `DP-3`...), então trocar o cabo de entrada não bagunça a posição.
 
 ## Pendências / ideias futuras
 
