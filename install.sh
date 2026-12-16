@@ -3,7 +3,6 @@
 # Run as a regular user; safe to run more than once.
 set -euo pipefail
 
-# Installation settings
 REPO_URL="https://github.com/Matheus-Sounier/Linux-config.git"
 DOTFILES="$HOME/dotfiles"
 TIMEZONE="America/Manaus"
@@ -12,36 +11,24 @@ KB_MODEL="pc105"
 KB_VARIANT="abnt2"
 BACKUP="$HOME/dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
-# Repository folders that get symlinked into ~/.config
 CONFIG_DIRS=(fastfetch gtk-3.0 gtk-4.0 hypr kitty Kvantum mpv qimgv qt5ct qt6ct
              swaync Thunar waybar wofi xsettingsd)
 
-# Repository files that get symlinked into $HOME  ("source:destination")
 HOME_FILES=(".bashrc:.bashrc" ".profile:.profile" ".bash_logout:.bash_logout"
             "tmux/.tmux.conf:.tmux.conf" "vim/.vimrc:.vimrc" ".inputrc:.inputrc")
 
-# Debian packages
 APT_PACKAGES=(
-  # base
   git curl wget gpg ca-certificates unzip zip fontconfig
-  # desktop environment
   kitty waybar wofi sway-notification-center xsettingsd xdg-desktop-portal-gtk
-  # audio (PipeWire)
   pipewire pipewire-pulse wireplumber pamixer
-  # clipboard, brightness, media, screenshots, notifications
   cliphist wl-clipboard brightnessctl playerctl grim slurp socat libnotify-bin jq
-  # applications
   firefox-esr mpv qimgv thunar tmux vim fastfetch fzf flatpak
-  # Qt themes
   qt-style-kvantum qt5ct qt6ct
-  # needed to build awww
   build-essential pkg-config libwayland-dev wayland-protocols liblz4-dev
 )
 
-# Packages only available in trixie-backports (recent Hyprland)
 BACKPORTS_PACKAGES=(hyprland hyprlock hypridle xdg-desktop-portal-hyprland)
 
-# Flatpak apps (Flathub)
 FLATPAK_APPS=(com.saivert.pwvucontrol)
 
 log()  { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
@@ -50,7 +37,6 @@ warn() { printf '    \033[1;33m!\033[0m %s\n' "$*"; WARNINGS+=("$*"); }
 die()  { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 WARNINGS=()
 
-# Creates a symlink; if something already exists at the destination, moves it to the backup
 link() {
   local src="$1" dst="$2"
   [ -e "$src" ] || { warn "not found in repository: $src"; return; }
@@ -84,7 +70,6 @@ ok "Debian $CODENAME, user $USER"
 
 echo "    The script will ask for your sudo password once."
 sudo -v
-# Keep sudo credentials valid while the script runs.
 ( while true; do sudo -n true; sleep 50; kill -0 "$$" 2>/dev/null || exit; done ) 2>/dev/null &
 SUDO_KEEPALIVE=$!
 TMPDIR_INSTALL="$(mktemp -d)"
@@ -144,7 +129,6 @@ sudo timedatectl set-timezone "$TIMEZONE"
 ok "time zone: $(timedatectl show -p Timezone --value)"
 # Keep the hardware clock (RTC) unchanged for Windows dual boot.
 sudo localectl set-x11-keymap "$KB_LAYOUT" "$KB_MODEL" "$KB_VARIANT"
-# Apply the layout to the TTY as well.
 sudo sed -i -e "s/^XKBLAYOUT=.*/XKBLAYOUT=\"$KB_LAYOUT\"/" \
             -e "s/^XKBVARIANT=.*/XKBVARIANT=\"$KB_VARIANT\"/" \
             -e "s/^XKBMODEL=.*/XKBMODEL=\"$KB_MODEL\"/" /etc/default/keyboard
@@ -202,11 +186,10 @@ fc-cache -f "$FONT_DIR" >/dev/null
 
 log "8/9 Rust (rustup) and awww (wallpaper)"
 if [ ! -x "$HOME/.cargo/bin/rustup" ]; then
-  # official installer; --no-modify-path because .bashrc/.profile already source ~/.cargo/env
+  # .bashrc/.profile already source ~/.cargo/env
   curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal
   ok "Rust installed"
 fi
-# shellcheck disable=SC1091
 . "$HOME/.cargo/env"
 rustup update stable >/dev/null 2>&1 || warn "could not update Rust"
 ok "$(rustc --version)"
@@ -214,7 +197,7 @@ ok "$(rustc --version)"
 if [ -x "$HOME/.cargo/bin/awww" ] && [ -x "$HOME/.cargo/bin/awww-daemon" ]; then
   ok "awww is already installed"
 else
-  # Codeberg sometimes returns 5xx errors: retry a few times before giving up
+  # Codeberg occasionally returns 5xx
   cloned=false
   for attempt in 1 2 3; do
     rm -rf "$TMPDIR_INSTALL/awww"
@@ -225,7 +208,6 @@ else
     echo "    attempt $attempt failed; retrying in $((attempt * 10))s..."
     sleep $((attempt * 10))
   done
-  # a failed awww build must not stop the remaining steps
   if $cloned && ( cd "$TMPDIR_INSTALL/awww" && cargo build --release ); then
     install -m 755 "$TMPDIR_INSTALL/awww/target/release/awww" \
                    "$TMPDIR_INSTALL/awww/target/release/awww-daemon" "$HOME/.cargo/bin/"

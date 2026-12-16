@@ -19,7 +19,6 @@ hl.monitor({
 --     scale = 1,
 -- })
 
--- Load optional machine-specific monitor settings.
 local local_display = (os.getenv("HOME") or "") .. "/.config/hypr/configs/display_local.lua"
 local f = io.open(local_display, "r")
 if f then
