@@ -150,7 +150,7 @@ fi
 
 # Layout brasileiro APENAS no TTY real
 if [ "$TERM" = "linux" ]; then
-    sudo loadkeys br-abnt2 2>/dev/null || true
+    sudo -n loadkeys br-abnt2 2>/dev/null || true
 fi
 
 # Função para mover aplicação atual para workspace específico
@@ -173,4 +173,5 @@ export NVM_DIR="$HOME/.nvm"
 
 # Exec o fzf
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
-. "$HOME/.cargo/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"

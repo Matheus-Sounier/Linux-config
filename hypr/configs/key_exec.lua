@@ -14,7 +14,7 @@ hl.bind(main_mod .. " + B", hl.dsp.exec_cmd("firefox --enable-features=UseOzoneP
 hl.bind(main_mod .. " + O", hl.dsp.exec_cmd("thunar >/dev/null 2>&1 &"))
 hl.bind(main_mod .. " + S", hl.dsp.exec_cmd("steam >/dev/null 2>&1 &"))
 hl.bind(main_mod .. " + V", hl.dsp.exec_cmd([[sh -c 'pgrep -x wofi >/dev/null && pkill wofi || cliphist list | wofi --dmenu | cliphist decode | wl-copy']]))
-hl.bind(main_mod .. " + I", hl.dsp.exec_cmd("dbeaver >/dev/null 2>&1 &"))
+hl.bind(main_mod .. " + I", hl.dsp.exec_cmd([[sh -c "command -v dbeaver-ce >/dev/null && exec dbeaver-ce || exec dbeaver" >/dev/null 2>&1 &]]))
 
 hl.bind("Print", hl.dsp.exec_cmd("grim - | wl-copy && notify-send 'Screenshot' 'Copiado para clipboard'"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grim ~/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png && notify-send 'Screenshot' 'Salvo em ~/Pictures'"))
