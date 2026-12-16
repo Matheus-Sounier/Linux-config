@@ -24,7 +24,7 @@ bash install.sh
 |---|---|
 | Verificações | Confere se é Debian, se não é root e se tem sudo |
 | 1. Backports | Ativa o `trixie-backports` (de onde vem o Hyprland novo) se ainda não estiver ativo |
-| 2. Pacotes | Instala tudo pelo `apt` (lista abaixo) |
+| 2. Pacotes | Instala tudo pelo `apt` numa instalação só, com `-t trixie-backports` (prefere o backports quando houver versão, para não dar conflito com as bibliotecas novas que o Hyprland puxa) |
 | 3. VS Code e DBeaver | Adiciona os repositórios oficiais da Microsoft e do DBeaver e instala `code` e `dbeaver-ce` |
 | 4. Fuso e teclado | Fuso `America/Manaus`; teclado `br` / `abnt2` no sistema todo (TTY + gráfico) |
 | 5. Dotfiles | Clona este repositório em `~/dotfiles` (ou atualiza se já existir) |

@@ -43,7 +43,7 @@ APT_PACKAGES=(
   build-essential pkg-config libwayland-dev wayland-protocols liblz4-dev
 )
 
-# Pacotes que vêm do trixie-backports (versões novas do Hyprland)
+# Pacotes que só existem no trixie-backports (versões novas do Hyprland)
 BACKPORTS_PACKAGES=(hyprland hyprlock hypridle xdg-desktop-portal-hyprland)
 
 # Apps Flatpak (Flathub)
@@ -115,8 +115,10 @@ fi
 
 log "2/9 Instalando pacotes do Debian (pode demorar)"
 sudo apt-get update
-sudo apt-get install -y "${APT_PACKAGES[@]}"
-sudo apt-get install -y -t "${CODENAME}-backports" "${BACKPORTS_PACKAGES[@]}"
+# Tudo numa instalação só, preferindo o backports quando ele tiver versão.
+# O Hyprland do backports puxa bibliotecas novas (libpipewire, libxkbcommon...);
+# instalar o resto separado do repositório normal gera conflito de versões.
+sudo apt-get install -y -t "${CODENAME}-backports" "${APT_PACKAGES[@]}" "${BACKPORTS_PACKAGES[@]}"
 ok "pacotes instalados"
 
 # 2. VS Code e DBeaver
