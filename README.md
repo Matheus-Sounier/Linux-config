@@ -46,7 +46,7 @@ Do not run the installer as root or pipe a download directly to `bash`. It will 
 
 | System path | Target |
 |---|---|
-| `~/.config/<directory>` | `~/dotfiles/<directory>` for: fastfetch, gtk-3.0, gtk-4.0, hypr, kitty, Kvantum, mpv, qimgv, qt5ct, qt6ct, swaync, Thunar, waybar, wofi, xsettingsd |
+| `~/.config/<directory>` | `~/dotfiles/<directory>` for: btop, fastfetch, gtk-3.0, gtk-4.0, hypr, kitty, Kvantum, mpv, qimgv, qt5ct, qt6ct, swaync, Thunar, waybar, wofi, xsettingsd |
 | `~/.bashrc`, `~/.profile`, `~/.bash_logout` | `~/dotfiles/.bashrc`, `.profile`, `.bash_logout` |
 | `~/.tmux.conf` | `~/dotfiles/tmux/.tmux.conf` |
 | `~/.vimrc` | `~/dotfiles/vim/.vimrc` |

@@ -11,7 +11,7 @@ KB_MODEL="pc105"
 KB_VARIANT="abnt2"
 BACKUP="$HOME/dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
-CONFIG_DIRS=(fastfetch gtk-3.0 gtk-4.0 hypr kitty Kvantum mpv qimgv qt5ct qt6ct
+CONFIG_DIRS=(btop fastfetch gtk-3.0 gtk-4.0 hypr kitty Kvantum mpv qimgv qt5ct qt6ct
              swaync Thunar waybar wofi xsettingsd)
 
 HOME_FILES=(".bashrc:.bashrc" ".profile:.profile" ".bash_logout:.bash_logout"
@@ -22,7 +22,7 @@ APT_PACKAGES=(
   kitty waybar wofi sway-notification-center xsettingsd xdg-desktop-portal-gtk
   pipewire pipewire-pulse wireplumber pamixer
   cliphist wl-clipboard brightnessctl playerctl grim slurp socat libnotify-bin jq
-  firefox-esr mpv qimgv thunar tmux vim fastfetch fzf flatpak
+  firefox-esr mpv qimgv thunar tmux vim btop fastfetch fzf flatpak
   qt-style-kvantum qt5ct qt6ct
   build-essential pkg-config libwayland-dev wayland-protocols liblz4-dev
 )
