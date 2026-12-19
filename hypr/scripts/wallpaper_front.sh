@@ -123,10 +123,22 @@ watch_monitor_events() {
 
 watch_monitor_events &
 
-# Rotate the wallpaper every 20 minutes.
+# awww shows a black color (no image) when an output is reconfigured,
+# e.g. Hyprland applies the monitor scale after awww-daemon started.
+reapply_if_blank() {
+    if "$AWWW" query 2>/dev/null | grep -q "displaying: color" && [ -f "$LAST_IMG_FILE" ]; then
+        log "Blank wallpaper detected; reapplying."
+        apply_image "$(cat "$LAST_IMG_FILE")" || true
+    fi
+}
+
+# Rotate the wallpaper every 20 minutes, checking every 30s for a blank screen.
 while true; do
     if set_wallpaper; then
-        sleep 1200
+        for _ in $(seq 1 40); do
+            sleep 30
+            reapply_if_blank
+        done
     else
         log "Retrying in 30 seconds."
         sleep 30
